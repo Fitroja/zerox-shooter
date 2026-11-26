@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BODYCAM // ZERO — Tactical FPS</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+
+      <!-- BODYCAM OSD OVERLAY (VISIBLE DURING GAMEPLAY) -->
+      <div id="hud" class="hud hidden">
+        <div class="cam-corner tl"></div>
+        <div class="cam-corner tr"></div>
+        <div class="cam-corner bl"></div>
+        <div class="cam-corner br"></div>
+
+        <!-- Top Left: Zone, Compass & Sector Status -->
+        <div class="osd-panel top-left">
+          <div class="osd-row">
+            <span class="badge-live">CAM-04</span>
+            <span id="hud-zone" class="osd-zone">COURTYARD // INSERTION</span>
+          </div>
+          <div class="osd-row sub">
+            <span id="hud-compass" class="osd-compass">N 000°</span>
+            <span class="sep">|</span>
+            <span id="hud-wave">WAVE 01</span>
+            <span class="sep">|</span>
+            <span id="hud-contacts">CONTACTS: 06</span>
+            <span class="sep">|</span>
+            <span id="hud-kills">KIA: 00</span>
+          </div>
+        </div>
+
+        <!-- Top Right: Authentic Bodycam Watermark -->
+        <div class="osd-panel top-right">
+          <div class="rec-line">
+            <span class="rec-dot"></span>
+            <span class="rec-text">REC</span>
+            <span id="hud-timestamp" class="timestamp">2026-11-13 01:02:00</span>
+          </div>
+          <div class="osd-meta">AXON-TAC4 // UNIT-07 // 60FPS 4K-RAW</div>
+          <div class="osd-meta dim">ENC: AES-256 // MIC: AUTO-GAIN // BAT 94%</div>
+        </div>
+
+        <!-- Center Subtle Hit Indicator & Optional Center Dot -->
+        <div id="center-reticle" class="center-reticle">
+          <div id="center-dot" class="center-dot hidden"></div>
+          <div id="hit-marker" class="hit-marker"></div>
+        </div>
+
+        <!-- Radio Feed -->
+        <div id="radio-feed" class="radio-feed"></div>
+
+        <!-- Bottom Left: Biometrics & Stance -->
+        <div class="osd-panel bottom-left">
+          <div class="bio-row">
+            <span class="hr-pulse">♥</span>
+            <span id="hud-hr" class="hr-val">78 BPM</span>
+            <span class="sep">|</span>
+            <span id="hud-stance">STAND // CTR</span>
+          </div>
+          <div id="hud-stealth" class="stealth-pill hidden-mode">STEALTH // HIDDEN</div>
+          <div class="bar-group">
+            <div class="bar-label"><span>VITALS</span><span id="hud-hp-num">100%</span></div>
+            <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp"></div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-label"><span>BALLISTIC PLATE</span><span id="hud-armor-num">100%</span></div>
+            <div class="bar-track"><div id="hud-armor-bar" class="bar-fill armor"></div></div>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Weapon & Reload Telemetry -->
+        <div class="osd-panel bottom-right">
+          <div id="hud-reload-banner" class="reload-banner hidden">RELOADING // MAG</div>
+          <div class="weapon-header">
+            <span id="hud-weapon-name">GLOCK 17 GEN5</span>
+            <span id="hud-weapon-cal" class="dim">9x19mm PARABELLUM</span>
+          </div>
+          <div class="ammo-row">
+            <span id="hud-ammo" class="ammo-count">17</span>
+            <span id="hud-mag-cap" class="ammo-cap">/ 17</span>
+            <span id="hud-fire-mode" class="mode-pill">SEMI</span>
+          </div>
+          <div class="gear-row">
+            <span id="hud-mags">MAGS [5]</span>
+            <span id="hud-light" class="gear-pill on">[F] LIGHT</span>
+            <span id="hud-nvg" class="gear-pill">[N] NVG</span>
+            <span id="hud-fb" class="gear-pill on">[G] STUN x2</span>
+            <span id="hud-smoke" class="gear-pill on">[X] SMOKE x2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN TERMINAL MENU -->
+      <div id="menu-screen" class="overlay-screen">
+        <div class="terminal-card">
+          <div class="terminal-top">
+            <span class="rec-dot"></span>
+            <span>LIVE TACTICAL FEED // SECTOR-04 LOGISTICS DEPOT</span>
+          </div>
+          <h1 class="game-title">BODYCAM <span class="accent">// ZERO</span></h1>
+          <p class="game-subtitle">
+            Photorealistic Chest-Mount Optics · Procedural Acoustics · Multi-Stage Tactical Reloads
+          </p>
+
+          <div class="env-selector">
+            <span class="env-label">SECTOR // ENVIRONMENT:</span>
+            <div class="env-buttons">
+              <button id="btn-env-corridor" class="env-btn active" type="button">ASYLUM CORRIDOR // STEALTH</button>
+              <button id="btn-env-night" class="env-btn" type="button">DEPOT NIGHT // BLACKOUT</button>
+              <button id="btn-env-day" class="env-btn" type="button">DEPOT DAY // OVERCAST</button>
+            </div>
+          </div>
+
+          <div class="mode-grid">
+            <button id="btn-play-raid" class="mode-btn primary">
+              <div class="mode-title">STEALTH INFILTRATION</div>
+              <div class="mode-desc">
+                Suppress & neutralize patrolling sentries or defend breaching waves with spatial acoustics & resupply drops.
+              </div>
+              <div class="mode-cta">DEPLOY OPERATION ▸</div>
+            </button>
+
+            <button id="btn-play-sweep" class="mode-btn">
+              <div class="mode-title">SECTOR FULL SWEEP</div>
+              <div class="mode-desc">
+                Clear all entrenched sentries across wards, offices, corridors & flanking routes using suppressed optics.
+              </div>
+              <div class="mode-cta">START SWEEP ▸</div>
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <div><kbd>WASD</kbd> Move</div>
+            <div><kbd>SHIFT</kbd> Sprint</div>
+            <div><kbd>C</kbd> Crouch</div>
+            <div><kbd>Q/E</kbd> Lean</div>
+            <div><kbd>LMB</kbd> Fire</div>
+            <div><kbd>RMB</kbd> Aim (ADS)</div>
+            <div><kbd>R</kbd> Reload</div>
+            <div><kbd>F</kbd> Flashlight</div>
+            <div><kbd>N</kbd> Night Vision</div>
+            <div><kbd>G</kbd> Flashbang</div>
+            <div><kbd>X</kbd> Smoke</div>
+            <div><kbd>V</kbd> Fire Mode</div>
+            <div><kbd>T</kbd> Inspect</div>
+            <div><kbd>1/2/3</kbd> Glock/MK18/AKM</div>
+          </div>
+
+          <div class="menu-footer">
+            <button id="btn-open-settings-menu" class="btn-secondary">OPTICS & AUDIO SETTINGS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE & SETTINGS OVERLAY -->
+      <div id="pause-screen" class="overlay-screen hidden">
+        <div class="terminal-card settings-card">
+          <div class="terminal-top">
+            <span>FEED PAUSED // CAM-04 STANDBY</span>
+          </div>
+          <h2 id="pause-heading">TACTICAL CONFIGURATION</h2>
+
+          <div class="settings-grid">
+            <label class="setting-item">
+              <span>Mouse Sensitivity <strong id="val-sens">1.00</strong></span>
+              <input id="set-sens" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
+            </label>
+            <label class="setting-item">
+              <span>ADS Sensitivity Scale <strong id="val-ads-sens">0.65</strong></span>
+              <input id="set-ads-sens" type="range" min="0.2" max="1.2" step="0.05" value="0.65" />
+            </label>
+            <label class="setting-item">
+              <span>Bodycam Lens FOV <strong id="val-fov">100°</strong></span>
+              <input id="set-fov" type="range" min="80" max="115" step="1" value="100" />
+            </label>
+            <label class="setting-item">
+              <span>Fisheye Lens Warp <strong id="val-fisheye">0.14</strong></span>
+              <input id="set-fisheye" type="range" min="0" max="0.28" step="0.01" value="0.14" />
+            </label>
+            <label class="setting-item">
+              <span>Sensor ISO Grain <strong id="val-grain">0.045</strong></span>
+              <input id="set-grain" type="range" min="0" max="0.12" step="0.005" value="0.045" />
+            </label>
+            <label class="setting-item">
+              <span>Master Audio Volume <strong id="val-vol">85%</strong></span>
+              <input id="set-vol" type="range" min="0" max="1" step="0.05" value="0.85" />
+            </label>
+            <label class="setting-check">
+              <input id="set-shadows" type="checkbox" checked />
+              <span>Dynamic Shadows (PCF Soft)</span>
+            </label>
+            <label class="setting-check">
+              <input id="set-bloom" type="checkbox" checked />
+              <span>Optical Bloom & Muzzle Glow</span>
+            </label>
+            <label class="setting-check">
+              <input id="set-ads-toggle" type="checkbox" />
+              <span>Toggle ADS (Instead of Hold RMB)</span>
+            </label>
+            <label class="setting-check">
+              <input id="set-crosshair" type="checkbox" />
+              <span>Subtle Center Reference Dot</span>
+            </label>
+          </div>
+
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn-primary">RESUME OPERATION</button>
+            <button id="btn-restart" class="btn-secondary">RESTART MISSION</button>
+            <button id="btn-quit" class="btn-danger">ABORT TO TERMINAL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- END / KIA / VICTORY OVERLAY -->
+      <div id="end-screen" class="overlay-screen hidden">
+        <div class="terminal-card end-card">
+          <div class="terminal-top">
+            <span id="end-badge" class="end-badge">SIGNAL LOST</span>
+            <span>UNIT-07 BODYCAM ARCHIVE</span>
+          </div>
+          <h2 id="end-title">OPERATOR DOWN // FEED TERMINATED</h2>
+          <p id="end-sub" class="game-subtitle"></p>
+
+          <div class="stats-grid">
+            <div class="stat-box"><span>WAVES CLEARED</span><strong id="stat-wave">0</strong></div>
+            <div class="stat-box"><span>HOSTILES KIA</span><strong id="stat-kills">0</strong></div>
+            <div class="stat-box"><span>HEADSHOTS</span><strong id="stat-hs">0</strong></div>
+            <div class="stat-box"><span>ACCURACY</span><strong id="stat-acc">0%</strong></div>
+            <div class="stat-box"><span>MISSION TIME</span><strong id="stat-time">00:00</strong></div>
+            <div class="stat-box"><span>RATING</span><strong id="stat-grade">-</strong></div>
+          </div>
+
+          <div class="pause-actions">
+            <button id="btn-end-retry" class="btn-primary">REDEPLOY UNIT</button>
+            <button id="btn-end-menu" class="btn-secondary">RETURN TO TERMINAL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
